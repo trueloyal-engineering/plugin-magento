@@ -132,7 +132,8 @@ class RewardList extends Template
         if (($rule['rule'] ?? '') === 'flexible_points_reward') {
             $chosen = $rule['points_to_be_redeemed'] ?? '';
             if (is_numeric($chosen)) {
-                return (string)__('%1 – %2 points', $name, (int)round((float)$chosen));
+                // Truncate like ApplyPoint::getParamsData(), so the label shows the points TrueLoyal deducts
+                return (string)__('%1 – %2 points', $name, (int)$chosen);
             }
             $min = $rule['minimum_redemption_limit'] ?? '';
             $max = (int)($rule['maximum_redemption_limit'] ?? 0);

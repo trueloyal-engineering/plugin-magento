@@ -76,6 +76,22 @@ class RewardListTest extends TestCase
                 ],
                 'Flexible reward – 250 points',
             ],
+            'applied flexible, fractional points from the subtotal cap' => [
+                $flexible + [
+                    'minimum_redemption_limit' => 1,
+                    'maximum_redemption_limit' => 1000,
+                    'points_to_be_redeemed' => 129.9,
+                ],
+                'Flexible reward – 129 points',
+            ],
+            'applied flexible, fractional points stored as a string' => [
+                $flexible + [
+                    'minimum_redemption_limit' => 1,
+                    'maximum_redemption_limit' => 1000,
+                    'points_to_be_redeemed' => '129.9',
+                ],
+                'Flexible reward – 129 points',
+            ],
             'applied fixed' => [
                 [
                     'rule' => 'fixed_amount_discount',

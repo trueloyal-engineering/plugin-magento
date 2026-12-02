@@ -36,7 +36,7 @@ if (($isEnabled && !empty($memberIdentifierValue) && $points != "error" && !empt
                             data-conversion-rate="<?= /* @noEscape */ $value["conversion_rate"] ?? 0; ?>"
                             data-min-redemption="<?= /* @noEscape */ $value["minimum_redemption_limit"] ?? 0; ?>"
                             data-max-redemption="<?= /* @noEscape */ $value["maximum_redemption_limit"] ?? 0; ?>">
-                            <?= /* @noEscape */ __($value["reward_name"]); ?>
+                            <?= $escaper->escapeHtml($block->getRewardOptionLabel($value)) ?>
                         </option>
                     <?php } ?>
                 </select>
@@ -45,7 +45,7 @@ if (($isEnabled && !empty($memberIdentifierValue) && $points != "error" && !empt
             <?php } else { ?>
                 <select class="redeem-reward-selector" name="redeem-reward" id="cancel-reward" disabled>
                     <option value="<?= /* @noEscape */ $rewardData["reward_id"] ?>" selected>
-                        <?= /* @noEscape */ __($rewardData["reward_name"]); ?>
+                        <?= $escaper->escapeHtml($block->getRewardOptionLabel($rewardData)) ?>
                     </option>
                 </select>
                 <input type="submit" class="cancel-redeem" value="<?= /* @noEscape */ __("Cancel"); ?>"

@@ -116,4 +116,37 @@ class RewardList extends Template
     {
         return $this->helper->getRewardRulesData($quote, $redeemReward);
     }
+
+    /**
+     * Get the reward name with its points cost, for the reward dropdown
+     *
+     * Fixed-cost rewards show their cost; a flexible points reward shows the range the member can redeem, or the
+     * points the member chose once it is applied. Rules stored before the cost was kept show the name only.
+     *
+     * @param array $rule A rule from getRedeemRules() or the rules stored on the quote
+     * @return string Plain text, not escaped
+     */
+    public function getRewardOptionLabel(array $rule): string
+    {
+        $name = __((string)($rule['reward_name'] ?? ''));
+        if (($rule['rule'] ?? '') === 'flexible_points_reward') {
+            $chosen = $rule['points_to_be_redeemed'] ?? '';
+            if (is_numeric($chosen)) {
+                return (string)__('%1 – %2 points', $name, (int)round((float)$chosen));
+            }
+            $min = $rule['minimum_redemption_limit'] ?? '';
+            $max = (int)($rule['maximum_redemption_limit'] ?? 0);
+            if (!is_numeric($min)) {
+                return (string)__('%1 – up to %2 points', $name, $max);
+            }
+            if ((int)$min === $max) {
+                return (string)__('%1 – %2 points', $name, $max);
+            }
+            return (string)__('%1 – %2 to %3 points', $name, (int)$min, $max);
+        }
+        if (isset($rule['points_cost'])) {
+            return (string)__('%1 – %2 points', $name, (int)$rule['points_cost']);
+        }
+        return (string)$name;
+    }
 }

@@ -804,6 +804,7 @@ class Config extends AbstractHelper
                                 "reward_id" => $rule["reward_id"],
                                 "id" => '',
                                 "reward_name" => $rule["reward_name"],
+                                "points_cost" => (int)round((float)$rule["points_to_be_redeemed"]),
                                 "reward_value" => !empty($rule["reward_value"]) ? $rule["reward_value"] : "",
                                 "maximum_redemption_limit" => $maximumRedemption,
                                 "minimum_redemption_limit" => $minimumRedemption,

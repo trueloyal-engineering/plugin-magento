@@ -6,6 +6,7 @@ namespace TrueLoyal\LoyaltyRewards\Test\Unit\Helper;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\HTTP\Client\Curl;
 use Magento\Framework\Serialize\Serializer\Json;
+use Magento\Quote\Model\Quote;
 use Magento\Store\Model\ScopeInterface;
 use Monolog\Handler\TestHandler;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -303,5 +304,62 @@ class ConfigTest extends TestCase
         $this->assertSame('pt_PT', $helper->runInStoreScope(4, fn () => $helper->getStoreLocale()));
         $this->assertSame('en_US', $helper->getStoreLocale());
         $this->assertSame([4, 1], $this->configStoreIds);
+    }
+
+    public function testRedeemRulesKeepTheApiPointsCostWithoutThePointsToBeRedeemedKey(): void
+    {
+        $helper = $this->getMockBuilder(Data::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods([
+                'request',
+                'getRewardPoints',
+                'getQuote',
+                'getMemberIdentifierValue',
+                'getLiveWebHookUrl',
+                'getIdParam',
+            ])
+            ->getMock();
+        $quote = $this->getMockBuilder(Quote::class)->disableOriginalConstructor()->onlyMethods([])->getMock();
+        $quote->setData('subtotal', 50.0);
+        $helper->method('getQuote')->willReturn($quote);
+        $helper->method('getRewardPoints')->willReturn(500);
+        $helper->method('getMemberIdentifierValue')->willReturn('m1');
+        $helper->method('getLiveWebHookUrl')->willReturn('https://api.example.com/v2/loyalty/');
+        $helper->method('getIdParam')->willReturnArgument(0);
+        $helper->expects($this->once())->method('request')
+            ->with('https://api.example.com/v2/loyalty/members/m1/rewards', '', 'get', 'live_api')
+            ->willReturn(['success' => true, 'result' => ['data' => ['rewards' => [
+                [
+                    'reward_id' => 'rwd_fixed',
+                    'reward_name' => '$1 Off',
+                    'reward_sub_type' => 'Fixed Amount Discount',
+                    'reward_value' => 1,
+                    'points_to_be_redeemed' => 100.0,
+                    'extra_parameters' => [],
+                ],
+                [
+                    'reward_id' => 'rwd_flex',
+                    'reward_name' => 'Flexible reward',
+                    'reward_sub_type' => 'Flexible Points Reward',
+                    'points_to_be_redeemed' => 0.0,
+                    'extra_parameters' => [
+                        'minimum_redemption_limit' => 1,
+                        'maximum_redemption_limit' => 1000,
+                        'conversion_rate' => 100,
+                    ],
+                ],
+            ]]]]);
+
+        $rules = $helper->getRedeemRules();
+
+        $this->assertSame(['rwd_fixed', 'rwd_flex'], array_keys($rules));
+        $this->assertSame(100, $rules['rwd_fixed']['points_cost']);
+        $this->assertSame(0, $rules['rwd_flex']['points_cost']);
+        $this->assertSame(1, $rules['rwd_flex']['minimum_redemption_limit']);
+        $this->assertSame(500, $rules['rwd_flex']['maximum_redemption_limit']);
+        foreach ($rules as $rule) {
+            // The flexible discount formulas read this key: only ApplyPoint sets it, to the points the member chose
+            $this->assertArrayNotHasKey('points_to_be_redeemed', $rule);
+        }
     }
 }

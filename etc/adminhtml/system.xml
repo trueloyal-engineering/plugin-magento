@@ -143,7 +143,14 @@
                     <validate>required-entry</validate>
                 </field>
 
-                <field id="free_shipping_label" showInDefault="1" showInStore="1" showInWebsite="1" sortOrder="45" translate="label" type="text" canRestore="1">
+                <field id="reward_option_label" showInDefault="1" showInStore="1" showInWebsite="1" sortOrder="45" translate="label" type="text">
+                    <label>Reward option text</label>
+                    <comment>
+                        <![CDATA[Text of each reward in the in-cart redemption list. Use <strong>{{REWARD_NAME}}</strong> and <strong>{{POINTS}}</strong>, e.g. <code>{{REWARD_NAME}} – {{POINTS}} Star Points</code>. For a flexible points reward {{POINTS}} is the range, e.g. "50 to 400". Leave empty for "Gift – 10 points".]]>
+                    </comment>
+                </field>
+
+                <field id="free_shipping_label" showInDefault="1" showInStore="1" showInWebsite="1" sortOrder="46" translate="label" type="text" canRestore="1">
                     <label>Free Shipping Reward Label</label>
                     <validate>required-entry</validate>
                 </field>

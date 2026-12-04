@@ -22,7 +22,7 @@ Connects a Magento 2 store to the [TrueLoyal](https://www.trueloyal.com) loyalty
   - free shipping;
   - a free product.
 
-  The reward list shows each reward with its points cost, for example `Gift 5 – 10 points`. A flexible points reward shows the range the member can redeem, for example `Flexible reward – 50 to 400 points`. After a reward is applied, the list shows the points spent.
+  The reward list shows each reward with its points cost, for example `Gift 5 – 10 points`. A flexible points reward shows the range the member can redeem, for example `Flexible reward – 50 to 400 points`. After a reward is applied, the list shows the points spent. Points are formatted for the store view's locale (`1,500`). To use your program's own name for points, set **Reward option text** per store view, for example `{{REWARD_NAME}} – {{POINTS}} Star Points`; for a flexible reward `{{POINTS}}` is the range (`50 to 400`).
 
   When an order with a redeemed reward is cancelled or fully refunded, TrueLoyal gives the redeemed points back, if the program's *Redeemed Points Rollback* activity is on and the order was awarded purchase points.
 - **Member identifier.** Identify members by email or by Magento customer ID, with an optional prefix, for example to separate several stores in one program.

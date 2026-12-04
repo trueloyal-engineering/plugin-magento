@@ -177,6 +177,8 @@ class RewardListTest extends TestCase
         return [
             'en_US' => ['en_US', 'Gift – 1,500 points'],
             'de_DE' => ['de_DE', 'Gift – 1.500 points'],
+            'ar_SA, Western digits' => ['ar_SA', 'Gift – 1,500 points'],
+            'ar_AE, Western digits' => ['ar_AE', 'Gift – 1,500 points'],
             'no locale set' => ['', 'Gift – 1,500 points'],
         ];
     }
@@ -186,5 +188,11 @@ class RewardListTest extends TestCase
     {
         $rule = ['rule' => 'product_redemption', 'reward_name' => 'Gift', 'points_cost' => 1500];
         $this->assertSame($expected, $this->block('', $locale)->getRewardOptionLabel($rule));
+    }
+
+    public function testBalanceUsesTheSameFormat(): void
+    {
+        $this->assertSame('4,290', $this->block('', 'ar_AE')->formatPoints(4290));
+        $this->assertSame('4.290', $this->block('', 'de_DE')->formatPoints(4290));
     }
 }

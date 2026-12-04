@@ -12,11 +12,12 @@ if (($isEnabled && !empty($memberIdentifierValue) && $points != "error" && !empt
     ($isEnabled && $trueloyalQuote->getRewardRulesData() != "")
 ) {
     $points = ($points == "error") ? 0 : $points;
+    $pointsText = $block->formatPoints((int)$points);
     $message = $block->helper->getRewardLabelAtCartPage();
     if (str_contains($message, "{{AVAILABLE_POINTS}}")) {
-        $message = str_replace("{{AVAILABLE_POINTS}}", "<strong>$points</strong>", $message);
+        $message = str_replace("{{AVAILABLE_POINTS}}", "<strong>$pointsText</strong>", $message);
     } else {
-        $message = "<strong>$points</strong> " . $message;
+        $message = "<strong>$pointsText</strong> " . $message;
     } ?>
     <div class="reward-point">
         <div class="redeem-label">
@@ -59,7 +60,7 @@ if (($isEnabled && !empty($memberIdentifierValue) && $points != "error" && !empt
                 <span class="close-btn">×</span>
             </div>
             <div class="modal-body">
-                <p>You have <strong><?= /* @noEscape */ $points; ?></strong> points. <br>
+                <p>You have <strong><?= $block->escapeHtml($pointsText) ?></strong> points. <br>
                 Enter the number of points you'd like to redeem (minimum <strong id="minRedemption"></strong>, maximum <strong id="maxRedemption"></strong>)</p>
                 <input type="number" id="redeemPointsInput" value="" />
                 <p class="discount-preview">You will get a discount of <strong id="discountAmount">$0.00</strong>. Maximum discount applicable - <strong id="maxdiscountAmount">$0.00</strong>.</p>

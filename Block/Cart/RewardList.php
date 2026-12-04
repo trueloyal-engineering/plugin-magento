@@ -190,17 +190,20 @@ class RewardList extends Template
     }
 
     /**
-     * Format whole points for the store view's locale, e.g. 1,500 for en_US
+     * Format whole points for the store view's locale, e.g. 1,500 for en_US and 1.500 for de_DE
+     *
+     * Digits are always Western (0-9), also for locales such as ar_SA that default to other digits, so points
+     * read the same as the rest of the reward texts and the numbers members type into the points field.
      *
      * @param int $points
      * @return string
      */
-    private function formatPoints(int $points): string
+    public function formatPoints(int $points): string
     {
         $locale = $this->helper->getStoreLocale() ?: 'en_US';
         if (!array_key_exists($locale, $this->pointsFormatters)) {
             $formatter = class_exists(\NumberFormatter::class)
-                ? \NumberFormatter::create($locale, \NumberFormatter::DECIMAL)
+                ? \NumberFormatter::create(strtok($locale, '@') . '@numbers=latn', \NumberFormatter::DECIMAL)
                 : null;
             if ($formatter) {
                 $formatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, 0);

@@ -68,6 +68,7 @@ class Config extends AbstractHelper
     public const XML_PATH_PDP_CART_PAGE_REWARD_LABEL = "trueloyal_loyaltyRewards/settings/cart_page_reward_label";
     public const XML_PATH_CART_PAGE_REWARD_DROPDOWN_LABEL =
         "trueloyal_loyaltyRewards/settings/cart_page_reward_dropdown_label";
+    public const XML_PATH_REWARD_OPTION_LABEL = "trueloyal_loyaltyRewards/settings/reward_option_label";
     public const XML_PATH_LANGUAGES = 'trueloyal_loyaltyRewards/settings/languages_mapping';
     public const XML_PATH_AUTO_ENROLLMENT = 'trueloyal_loyaltyRewards/settings/auto_enrollment';
     public const XML_PATH_OPT_IN_FIELD_NAME = 'trueloyal_loyaltyRewards/settings/opt_in_field_name';
@@ -681,6 +682,16 @@ class Config extends AbstractHelper
     public function getRewardLabelAtCartPage(): string
     {
         return $this->getConfig(self::XML_PATH_CART_PAGE_REWARD_DROPDOWN_LABEL);
+    }
+
+    /**
+     * Get the store view's text for each option of the cart reward dropdown ({{REWARD_NAME}}, {{POINTS}})
+     *
+     * @return string Empty when not set: the dropdown then uses its default, translatable wording
+     */
+    public function getRewardOptionTemplate(): string
+    {
+        return trim((string)($this->getConfig(self::XML_PATH_REWARD_OPTION_LABEL) ?? ''));
     }
 
     /**

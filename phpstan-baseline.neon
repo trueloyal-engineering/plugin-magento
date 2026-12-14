@@ -79,12 +79,6 @@ parameters:
 			path: Helper/OrderComplete.php
 
 		-
-			message: '#^Method TrueLoyal\\LoyaltyRewards\\Helper\\Reward\:\:getCollectRewardValueData\(\) should return \$this\(TrueLoyal\\LoyaltyRewards\\Helper\\Reward\) but return statement is missing\.$#'
-			identifier: return.missing
-			count: 1
-			path: Helper/Reward.php
-
-		-
 			message: '#^Class TrueLoyal\\LoyaltyRewards\\Logger\\Logger extends @final class Monolog\\Logger\.$#'
 			identifier: class.extendsFinalByPhpDoc
 			count: 1

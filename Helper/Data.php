@@ -80,11 +80,7 @@ class Data extends Config
     public function getRedeemRewardDiscountData($orderId)
     {
         $order = $this->orderRepository->get($orderId);
-        $quoteID = $order->getQuoteId();
-        $quote = $this->quoteFactory->create()->load($quoteID);
-        $trueloyalQuote = $this->getTrueLoyalQuoteByQuoteId($quote->getId());
-        $redeemReward = $trueloyalQuote->getRedeemRewardDiscount();
-        $rewardData = $this->getRewardRulesData($quote, $redeemReward);
+        $rewardData = $this->getOrderRewardData($order);
         $discountAmount = "";
         $discountLabel = "";
         if (isset($rewardData['rule'])
@@ -95,17 +91,51 @@ class Data extends Config
             if ($rewardData['rule'] == 'fixed_amount_discount') {
                 $discountAmount = -$rewardData['reward_value'];
             } else if ($rewardData['rule'] == 'flexible_points_reward') {
+                if (empty($rewardData['conversion_rate'])) {
+                    return ["status" => false, "value" => "", "label" => ""];
+                }
                 $discountAmount = -($rewardData['points_to_be_redeemed'] / $rewardData['conversion_rate']);
             } else {
                 $discountAmount = -$totalAmount * $rewardData['reward_value'] / 100;
             }
-            $discountLabel = $this->getRewardAppliedRuleLabel($quote);
+            $discountLabel = $this->escaper->escapeHtml((string)($rewardData['reward_name'] ?? ''));
         }
         return [
             "status" => $discountAmount == "" ? false : true,
             "value" => $discountAmount,
             "label" => $discountLabel
         ];
+    }
+
+    /**
+     * Reward redeemed on an order: the order's own copy (saved when it was placed), else its cart's rule.
+     * The cart is only a fallback for orders placed before the copy existed: Magento deletes old carts
+     * (and their trueloyal_quote row with them), and the cart is read by ID, never through the current store.
+     *
+     * @param \Magento\Sales\Api\Data\OrderInterface $order
+     * @return array
+     */
+    public function getOrderRewardData($order): array
+    {
+        $rewardData = json_decode(
+            (string)$this->getTrueLoyalOrderByOrderId($order->getEntityId())->getData('trueloyal_reward'),
+            true
+        );
+        if (is_array($rewardData) && !empty($rewardData['rule'])) {
+            return $rewardData;
+        }
+        $quoteId = $order->getQuoteId();
+        if (!$quoteId) {
+            return [];
+        }
+        $trueloyalQuote = $this->getTrueLoyalQuoteByQuoteId($quoteId);
+        $redeemReward = (string)$trueloyalQuote->getRedeemRewardDiscount();
+        if ($redeemReward === '') {
+            return [];
+        }
+        $rewardRules = json_decode((string)$trueloyalQuote->getRewardRulesData(), true);
+        $rewardData = is_array($rewardRules) ? ($rewardRules[$redeemReward] ?? []) : [];
+        return is_array($rewardData) ? $rewardData : [];
     }
 
     /**

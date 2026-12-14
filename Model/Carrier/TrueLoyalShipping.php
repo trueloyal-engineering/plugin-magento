@@ -2,7 +2,6 @@
 
 namespace TrueLoyal\LoyaltyRewards\Model\Carrier;
 
-use Magento\Checkout\Model\Session as CheckoutSession;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\DataObject;
 use Magento\Framework\Exception\LocalizedException;
@@ -36,10 +35,6 @@ class TrueLoyalShipping extends AbstractCarrier implements CarrierInterface
      */
     protected $rateMethodFactory;
     /**
-     * @var CheckoutSession
-     */
-    private $checkoutSession;
-    /**
      * @var Data
      */
     private $helper;
@@ -51,7 +46,6 @@ class TrueLoyalShipping extends AbstractCarrier implements CarrierInterface
      * @param ErrorFactory $rateErrorFactory
      * @param LoggerInterface $logger
      * @param Data $helper
-     * @param CheckoutSession $checkoutSession
      * @param ResultFactory $rateResultFactory
      * @param MethodFactory $rateMethodFactory
      * @param array $data
@@ -61,12 +55,10 @@ class TrueLoyalShipping extends AbstractCarrier implements CarrierInterface
         ErrorFactory $rateErrorFactory,
         LoggerInterface $logger,
         Data $helper,
-        CheckoutSession $checkoutSession,
         ResultFactory $rateResultFactory,
         MethodFactory $rateMethodFactory,
         array $data = []
     ) {
-        $this->checkoutSession = $checkoutSession;
         $this->rateResultFactory = $rateResultFactory;
         $this->rateMethodFactory = $rateMethodFactory;
         $this->helper = $helper;
@@ -93,10 +85,13 @@ class TrueLoyalShipping extends AbstractCarrier implements CarrierInterface
      */
     public function collectRates(RateRequest $request)
     {
-        $quote = $this->checkoutSession->getQuote();
-        $rewardData = $this->helper->getRewardRulesData($quote);
+        /*Take the quote from the request, never from the checkout session: rates can be collected while the session
+        is still loading its quote (Magento then throws "Infinite loop detected"), and in the admin the session's
+        quote is not the one of the order being created*/
+        $quote = $this->getRequestQuote($request);
+        $rewardData = $quote ? $this->helper->getRewardRulesData($quote) : [];
         $result = $this->rateResultFactory->create();
-        if (!empty($rewardData) && $rewardData["rule"] == 'free_shipping') {
+        if (!empty($rewardData['rule']) && $rewardData["rule"] == 'free_shipping') {
             $method = $this->rateMethodFactory->create();
             $title = $this->helper->getFreeShippingLabel() ?? $this->getConfigData('title');
             $amount = $this->getConfigData('price');
@@ -115,5 +110,22 @@ class TrueLoyalShipping extends AbstractCarrier implements CarrierInterface
             $result->append($error);
             return $result;
         }
+    }
+
+    /**
+     * Quote whose rates are collected: the one of the request's items, null when it has none
+     *
+     * @param RateRequest $request
+     * @return \Magento\Quote\Model\Quote|null
+     */
+    private function getRequestQuote(RateRequest $request)
+    {
+        $items = $request->getAllItems();
+        if (!is_array($items) || empty($items)) {
+            return null;
+        }
+        $item = reset($items);
+        $quote = is_object($item) ? $item->getQuote() : null;
+        return $quote && $quote->getId() ? $quote : null;
     }
 }

@@ -40,6 +40,20 @@ class PreferredLanguage implements OptionSourceInterface
             ['value' => 'custom language eighteen',  'label' => __('Custom Language Eighteen')],
             ['value' => 'custom language nineteen',  'label' => __('Custom Language Nineteen')],
             ['value' => 'custom language twenty',  'label' => __('Custom Language Twenty')],
+            ['value' => 'custom language twenty-one',  'label' => __('Custom Language Twenty One')],
+            ['value' => 'custom language twenty-two',  'label' => __('Custom Language Twenty Two')],
+            ['value' => 'custom language twenty-three',  'label' => __('Custom Language Twenty Three')],
+            ['value' => 'custom language twenty-four',  'label' => __('Custom Language Twenty Four')],
+            ['value' => 'custom language twenty-five',  'label' => __('Custom Language Twenty Five')],
+            ['value' => 'custom language twenty-six',  'label' => __('Custom Language Twenty Six')],
+            ['value' => 'custom language twenty-seven',  'label' => __('Custom Language Twenty Seven')],
+            ['value' => 'custom language twenty-eight',  'label' => __('Custom Language Twenty Eight')],
+            ['value' => 'custom language twenty-nine',  'label' => __('Custom Language Twenty Nine')],
+            ['value' => 'custom language thirty',  'label' => __('Custom Language Thirty')],
+            ['value' => 'custom language thirty-one',  'label' => __('Custom Language Thirty One')],
+            ['value' => 'custom language thirty-two',  'label' => __('Custom Language Thirty Two')],
+            ['value' => 'custom language thirty-three',  'label' => __('Custom Language Thirty Three')],
+            ['value' => 'custom language thirty-four',  'label' => __('Custom Language Thirty Four')],
         ];
     }
 }

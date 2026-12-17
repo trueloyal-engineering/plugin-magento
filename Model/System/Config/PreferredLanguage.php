@@ -19,6 +19,7 @@ class PreferredLanguage implements OptionSourceInterface
             ['value' => 'german',                'label' => __('German')],
             ['value' => 'italian',               'label' => __('Italian')],
             ['value' => 'spanish',               'label' => __('Spanish')],
+            ['value' => 'hebrew',                'label' => __('Hebrew')],
             ['value' => 'custom language one',   'label' => __('Custom Language One')],
             ['value' => 'custom language two',   'label' => __('Custom Language Two')],
             ['value' => 'custom language three', 'label' => __('Custom Language Three')],
@@ -33,6 +34,12 @@ class PreferredLanguage implements OptionSourceInterface
             ['value' => 'custom language twelve',  'label' => __('Custom Language Twelve')],
             ['value' => 'custom language thirteen',  'label' => __('Custom Language Thirteen')],
             ['value' => 'custom language fourteen',  'label' => __('Custom Language Fourteen')],
+            ['value' => 'custom language fifteen',  'label' => __('Custom Language Fifteen')],
+            ['value' => 'custom language sixteen',  'label' => __('Custom Language Sixteen')],
+            ['value' => 'custom language seventeen',  'label' => __('Custom Language Seventeen')],
+            ['value' => 'custom language eighteen',  'label' => __('Custom Language Eighteen')],
+            ['value' => 'custom language nineteen',  'label' => __('Custom Language Nineteen')],
+            ['value' => 'custom language twenty',  'label' => __('Custom Language Twenty')],
         ];
     }
 }
